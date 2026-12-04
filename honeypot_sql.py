@@ -10,7 +10,7 @@ DB_CONFIG = {
     'host': '127.0.0.1',
     'port': 3306,
     'user': 'root',
-    'password': 'xxx',  #your password
+    'password': 'xxx',  #password
     #'database': 'my data',
     'cursorclass': pymysql.cursors.DictCursor,
     'autocommit': False
@@ -24,7 +24,7 @@ def connect_to_database():
         return None
 
 
-db_conn = connect_to_database()
+db_conn = None
 
 
 
@@ -32,7 +32,7 @@ db_conn = connect_to_database()
 def draw(headers,rows):
     column_widths = []
     lines =[]
-    for i, column in enumerate(headers):
+    for i,column in enumerate(headers):
         max_width = len(column)
         for row in rows:
             max_width = max(max_width, len(str(row[column])))
@@ -56,7 +56,7 @@ def intruder_command_sql(command,current_db):
     low_text = text.lower()
     if not command.strip():
         return '\r\n', current_db
-    if command.strip().lower() not in ('quit','exit','\\C','\\q') and not command.strip().endswith(';'):
+    if command.strip().lower() not in ('quit','exit','\\q') and not command.strip().endswith(';'):
         return "ERROR 1064 (42000): You have an error in your SQL syntax; missing ';' at the end\r\n", current_db
     if not db_conn:
         return "ERROR 2002 (HY000): Can't connect to MySQL server\r\n" , current_db
@@ -79,6 +79,13 @@ def intruder_command_sql(command,current_db):
     #use, changing database
     if low_text.startswith('use '):
         database_name = text[4:].strip().strip('`"\'')
+        database_name2 = text[4:].strip()
+        if (database_name2[0] in ('\'', '\"', '`') or database_name2[-1] in ('\'', '\"', '`'))  and database_name2[-1] != database_name2[0]:
+            return "\'> ", current_db
+            
+        if database_name2[0] not in ('\'', '\"', '`'):
+            database_name = database_name2.split()[0]
+    
         try:
             with db_conn.cursor() as cursor:
                 db_conn.select_db(database_name)
@@ -128,9 +135,12 @@ def log_event(event_type: 'str', ip: 'str', port: 'int', data: 'str'):
         f.write(json.dumps(event) + '\n') 
 
 def handle_client(conn, addr):
+    global db_conn
+    db_conn = connect_to_database()
     current_db = '(none)'
-    db_conn.ping()
-    db_conn.begin()
+    if db_conn:
+        db_conn.ping()
+        db_conn.begin()
     ip, port = addr
     event_type = 'connection'
     log_event(event_type, ip, port, 'Client connected')
@@ -162,6 +172,7 @@ def handle_client(conn, addr):
     finally:
         if db_conn:
             db_conn.rollback()
+            db_conn.close()
         log_event('disconnect', ip, port, 'Client disconnected')
         conn.close()
         print(f"Connection from {ip}:{port} closed.")
