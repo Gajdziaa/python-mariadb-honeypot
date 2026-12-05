@@ -226,3 +226,5 @@ log_events.jsonl
 
 docker-compose.yml
 logs/
+init_jojo.sql
+init.sql.old
