@@ -10,7 +10,7 @@ A simple TCP honeypot written in Python that pretends to be a MariaDB server (`1
 
 ## To-Do
 - [ ] **Multiple Connections:** Use `threading` or `asyncio` so the server can handle several clients at the same time instead of one by one.
-- [ ] **Better Isolation & Security:** Run the honeypot and database inside Docker containers, and switch from the `root` user to a restricted database account with limited permissions.
+- [✔] **Better Isolation & Security:** Run the honeypot and database inside Docker containers, and switch from the `root` user to a restricted database account with limited permissions.
 - [ ] **Config via `.env`:** Move the database password and host settings out of the main script into a `.env` file.
 - [ ] **Real Query Timer:** Measure the actual query execution time using `time.perf_counter()` instead of always showing `(0.01 sec)`.
 - [ ] **Fake Decoy Database:** Create a realistic-looking database to keep attackers interested longer and log more queries.
