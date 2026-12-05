@@ -225,4 +225,4 @@ __marimo__/
 log_events.jsonl
 
 docker-compose.yml
-init.sql
+logs/
